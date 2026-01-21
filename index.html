@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Chia sẻ Webcam - PeerJS</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    body {
+      font-family: Arial;
+      background: #111;
+      color: white;
+      text-align: center;
+    }
+    video {
+      width: 90%;
+      max-width: 400px;
+      margin: 10px;
+      border-radius: 10px;
+      background: black;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      border-radius: 5px;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+<h2>📷 Chia sẻ Webcam (PeerJS)</h2>
+
+<p><b>ID của bạn:</b> <span id="myId">...</span></p>
+
+<video id="myVideo" autoplay muted playsinline></video>
+<br>
+
+<input id="remoteId" placeholder="Nhập ID người kia">
+<button onclick="callPeer()">Kết nối</button>
+
+<br>
+<video id="remoteVideo" autoplay playsinline></video>
+
+<script>
+  const myVideo = document.getElementById("myVideo");
+  const remoteVideo = document.getElementById("remoteVideo");
+  const myIdText = document.getElementById("myId");
+
+  const peer = new Peer();
+
+  peer.on("open", id => {
+    myIdText.textContent = id;
+  });
+
+  navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+    .then(stream => {
+      myVideo.srcObject = stream;
+
+      peer.on("call", call => {
+        call.answer(stream);
+        call.on("stream", remoteStream => {
+          remoteVideo.srcObject = remoteStream;
+        });
+      });
+
+      window.callPeer = () => {
+        const remoteId = document.getElementById("remoteId").value;
+        const call = peer.call(remoteId, stream);
+        call.on("stream", remoteStream => {
+          remoteVideo.srcObject = remoteStream;
+        });
+      };
+    })
+    .catch(err => alert("Không mở được camera: " + err));
+</script>
+
+</body>
+</html>
